@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实训室管理记录表（云端同步版）</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+        
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #2c6ca3;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c6ca3;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        /* 权限控制区域 */
+        .auth-section {
+            background-color: #f0f7ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #2c6ca3;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .auth-info {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #2c6ca3;
+        }
+        
+        .admin-badge {
+            background-color: #dc3545;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        
+        .user-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        
+        .auth-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            background: #e0e0e0;
+        }
+        
+        .tab.active {
+            background: #2c6ca3;
+            color: white;
+            font-weight: bold;
+            border-color: #2c6ca3;
+        }
+        
+        .table-container {
+            display: none;
+            overflow-x: auto;
+        }
+        
+        .table-container.active {
+            display: block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            min-width: 1000px;
+        }
+        
+        th {
+            background-color: #2c6ca3;
+            color: white;
+            text-align: left;
+            padding: 12px 8px;
+            font-weight: 600;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        th:last-child {
+            border-right: none;
+        }
+        
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: top;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .record-form {
+            background-color: #f0f7ff;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            border-left: 4px solid #2c6ca3;
+        }
+        
+        .form-title {
+            margin-top: 0;
+            color: #2c6ca3;
+            font-size: 1.2em;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            gap: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        input:read-only, select:read-only {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+        
+        button {
+            background-color: #2c6ca3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        
+        button:hover:not(:disabled) {
+            background-color: #1a4a7a;
+        }
+        
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .secondary-btn {
+            background-color: #6c757d;
+            margin-left: 10px;
+        }
+        
+        .secondary-btn:hover:not(:disabled) {
+            background-color: #545b62;
+        }
+        
+        .danger-btn {
+            background-color: #dc3545;
+        }
+        
+        .danger-btn:hover:not(:disabled) {
+            background-color: #c82333;
+        }
+        
+        .success-btn {
+            background-color: #28a745;
+        }
+        
+        .success-btn:hover:not(:disabled) {
+            background-color: #1e7e34;
+        }
+        
+        .warning-btn {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .warning-btn:hover:not(:disabled) {
+            background-color: #e0a800;
+        }
+        
+        .info-btn {
+            background-color: #17a2b8;
+        }
+        
+        .info-btn:hover:not(:disabled) {
+            background-color: #138496;
+        }
+        
+        .sync-btn {
+            background-color: #6f42c1;
+        }
+        
+        .sync-btn:hover:not(:disabled) {
+            background-color: #5a32a3;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .print-btn {
+            background-color: #28a745;
+        }
+        
+        .print-btn:hover:not(:disabled) {
+            background-color: #1e7e34;
+        }
+        
+        .instructions {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 25px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .instructions h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        
+        .permission-notice {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            border-left: 4px solid #28a745;
+        }
+        
+        .data-status {
+            background-color: #e2f0ff;
+            color: #004085;
+            padding: 8px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            border-left: 4px solid #2c6ca3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .sync-status {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #dee2e6;
+        }
+        
+        .sync-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .sync-online {
+            background-color: #28a745;
+        }
+        
+        .sync-offline {
+            background-color: #dc3545;
+        }
+        
+        .sync-syncing {
+            background-color: #ffc107;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-title {
+            margin-top: 0;
+            color: #2c6ca3;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .user-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .user-item:last-child {
+            border-bottom: none;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-status {
+            font-size: 0.8em;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .small-btn {
+            padding: 5px 10px;
+            font-size: 0.85em;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            font-family: monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 0;
+            }
+            
+            .auth-section, .tabs, .record-form, .actions, .instructions, .permission-notice, .data-status, .sync-status {
+                display: none !important;
+            }
+            
+            .table-container {
+                display: block !important;
+            }
+            
+            table {
+                min-width: auto;
+            }
+            
+            .delete-btn {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>实训室管理记录表（云端同步版）</h1>
+            <div class="subtitle">支持多电脑数据共享，云端同步，管理员后台查看汇总</div>
+        </div>
+        
+        <!-- 权限控制区域 -->
+        <div class="auth-section">
+            <div>
+                <span class="auth-info">当前登录：<span id="current-user">管理员</span></span>
+                <span id="user-badge" class="admin-badge">管理员</span>
+                <span id="user-id-display" style="margin-left: 15px; color: #666; font-size: 0.9em;">ID: admin</span>
+            </div>
+            <div class="auth-actions">
+                <button id="user-manage-btn" class="warning-btn">用户管理</button>
+                <button id="backup-data" class="info-btn">数据管理</button>
+                <button id="sync-now" class="sync-btn">立即同步</button>
+                <button id="logout-btn" class="secondary-btn">退出登录</button>
+            </div>
+        </div>
+        
+        <!-- 同步状态显示 -->
+        <div class="sync-status" id="sync-status">
+            <div>
+                <span class="sync-indicator sync-online" id="sync-indicator"></span>
+                <span id="sync-message">正在连接云端服务器...</span>
+            </div>
+            <div>
+                <span id="last-sync-time">最后同步: --:--:--</span>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="maintenance">设备维护/维修记录表</div>
+            <div class="tab" data-tab="safety">安全巡查记录表</div>
+            <div class="tab" data-tab="supplies">耗材领用登记表</div>
+            <div class="tab" data-tab="cloud-admin">云端管理</div>
+        </div>
+        
+        <!-- 设备维护/维修记录表 -->
+        <div id="maintenance" class="table-container active">
+            <div class="record-form">
+                <h3 class="form-title">添加新的维护/维修记录</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="device-name">设备名称 *</label>
+                        <input type="text" id="device-name" placeholder="例如：台式机、投影仪">
+                    </div>
+                    <div class="form-group">
+                        <label for="device-id">设备编号/位置 *</label>
+                        <input type="text" id="device-id" placeholder="例如：A01、第1实训室">
+                    </div>
+                    <div class="form-group">
+                        <label for="record-date">日期 *</label>
+                        <input type="date" id="record-date" value="2023-10-26">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="issue-type">维护/维修类型 *</label>
+                        <select id="issue-type">
+                            <option value="日常维护">日常维护</option>
+                            <option value="故障维修">故障维修</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="problem-desc">问题现象描述 *</label>
+                        <input type="text" id="problem-desc" placeholder="例如：系统运行缓慢，C盘空间不足">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="action">处理措施/更换部件 *</label>
+                        <input type="text" id="action" placeholder="例如：运行磁盘清理，卸载无用软件">
+                    </div>
+                    <div class="form-group">
+                        <label for="result">处理结果 *</label>
+                        <select id="result">
+                            <option value="正常">正常</option>
+                            <option value="待观察">待观察</option>
+                            <option value="报废">报废</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="processor">处理人 *</label>
+                        <input type="text" id="processor" placeholder="例如：张三、王工">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmer">确认人</label>
+                        <input type="text" id="confirmer" placeholder="例如：李老师">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="remark">备注</label>
+                        <input type="text" id="remark" placeholder="例如：保修期内">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button id="add-maintenance">添加记录</button>
+                        <button id="clear-maintenance-form" class="secondary-btn">清空表单</button>
+                    </div>
+                </div>
+                
+                <div class="permission-notice" id="maintenance-notice">
+                    ✅ 您当前拥有添加记录的权限。添加的记录将无法修改。
+                </div>
+                <div class="data-status" id="maintenance-status">
+                    <span>📊 当前有 <span id="maintenance-count">0</span> 条记录</span>
+                    <span>💾 数据已自动保存</span>
+                </div>
+            </div>
+            
+            <table id="maintenance-table">
+                <thead>
+                    <tr>
+                        <th width="40">序号</th>
+                        <th width="120">设备名称</th>
+                        <th width="120">设备编号/位置</th>
+                        <th width="100">日期</th>
+                        <th width="120">维护/维修类型</th>
+                        <th width="180">问题现象描述</th>
+                        <th width="150">处理措施/更换部件</th>
+                        <th width="80">处理结果</th>
+                        <th width="80">处理人</th>
+                        <th width="80">确认人</th>
+                        <th width="120">备注</th>
+                        <th width="100">来源设备</th>
+                        <th width="80">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="maintenance-tbody">
+                    <!-- 记录将通过JavaScript动态添加 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 安全巡查记录表 -->
+        <div id="safety" class="table-container">
+            <div class="record-form">
+                <h3 class="form-title">添加安全巡查记录</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="inspection-date">巡查日期 *</label>
+                        <input type="date" id="inspection-date" value="2023-10-26">
+                    </div>
+                    <div class="form-group">
+                        <label for="power-status">电源安全 *</label>
+                        <select id="power-status">
+                            <option value="正常">正常</option>
+                            <option value="发现一个插排串接">发现一个插排串接</option>
+                            <option value="有裸露电线">有裸露电线</option>
+                            <option value="电源过热">电源过热</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="equipment-status">设备安全 *</label>
+                        <select id="equipment-status">
+                            <option value="正常">正常</option>
+                            <option value="3号机散热风扇异响">3号机散热风扇异响</option>
+                            <option value="设备固定松动">设备固定松动</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fire-status">消防安全 *</label>
+                        <select id="fire-status">
+                            <option value="正常">正常</option>
+                            <option value="后门通道有杂物">后门通道有杂物</option>
+                            <option value="灭火器压力不足">灭火器压力不足</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="environment-status">环境安全 *</label>
+                        <select id="environment-status">
+                            <option value="正常">正常</option>
+                            <option value="地面有零食袋">地面有零食袋</option>
+                            <option value="窗户未关">窗户未关</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="network-status">网络安全 *</label>
+                        <select id="network-status">
+                            <option value="正常">正常</option>
+                            <option value="发现违规上网">发现违规上网</option>
+                            <option value="发现非法设备">发现非法设备</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="problem-handling">问题记录与处理情况 *</label>
+                        <input type="text" id="problem-handling" placeholder="例如：已标记3号机，报修">
+                    </div>
+                    <div class="form-group">
+                        <label for="inspector">巡查人签名 *</label>
+                        <input type="text" id="inspector" placeholder="例如：张三">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button id="add-safety">添加记录</button>
+                        <button id="clear-safety-form" class="secondary-btn">清空表单</button>
+                    </div>
+                </div>
+                
+                <div class="permission-notice" id="safety-notice">
+                    ✅ 您当前拥有添加记录的权限。添加的记录将无法修改。
+                </div>
+                <div class="data-status" id="safety-status">
+                    <span>📊 当前有 <span id="safety-count">0</span> 条记录</span>
+                    <span>💾 数据已自动保存</span>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 15px; font-style: italic; color: #666;">
+                实训室名称：<input type="text" id="safety-room-name" value="第1计算机实训室" style="width: 200px; padding: 5px;">
+                巡查月份：<input type="month" id="safety-month" value="2023-10" style="padding: 5px;">
+            </div>
+            
+            <table id="safety-table">
+                <thead>
+                    <tr>
+                        <th width="100">巡查日期</th>
+                        <th width="150">电源安全</th>
+                        <th width="150">设备安全</th>
+                        <th width="120">消防安全</th>
+                        <th width="120">环境安全</th>
+                        <th width="120">网络安全</th>
+                        <th width="200">问题记录与处理情况</th>
+                        <th width="100">巡查人签名</th>
+                        <th width="100">来源设备</th>
+                        <th width="80">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="safety-tbody">
+                    <!-- 记录将通过JavaScript动态添加 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 耗材领用登记表 -->
+        <div id="supplies" class="table-container">
+            <div class="record-form">
+                <h3 class="form-title">添加耗材领用记录</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="supply-date">领用日期 *</label>
+                        <input type="date" id="supply-date" value="2023-10-01">
+                    </div>
+                    <div class="form-group">
+                        <label for="supply-name">耗材名称 *</label>
+                        <input type="text" id="supply-name" placeholder="例如：键盘、打印纸">
+                    </div>
+                    <div class="form-group">
+                        <label for="supply-spec">规格型号 *</label>
+                        <input type="text" id="supply-spec" placeholder="例如：KB-101、A4 70g">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="supply-unit">单位 *</label>
+                        <input type="text" id="supply-unit" placeholder="例如：个、包、根">
+                    </div>
+                    <div class="form-group">
+                        <label for="supply-start">期初库存 *</label>
+                        <input type="number" id="supply-start" min="0" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label for="supply-quantity">本次领用数量 *</label>
+                        <input type="number" id="supply-quantity" min="0" value="2">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="supply-end">期末库存</label>
+                        <input type="number" id="supply-end" min="0" value="3" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="supply-purpose">用途/使用设备 *</label>
+                        <input type="text" id="supply-purpose" placeholder="例如：A01、A02机更换">
+                    </div>
+                    <div class="form-group">
+                        <label for="supply-receiver">领用人 *</label>
+                        <input type="text" id="supply-receiver" placeholder="例如：张三">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="supply-issuer">发放人 *</label>
+                        <input type="text" id="supply-issuer" placeholder="例如：李四（仓库）">
+                    </div>
+                    <div class="form-group">
+                        <label for="supply-remark">备注</label>
+                        <input type="text" id="supply-remark" placeholder="例如：教学使用">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button id="add-supply">添加记录</button>
+                        <button id="clear-supply-form" class="secondary-btn">清空表单</button>
+                    </div>
+                </div>
+                
+                <div class="permission-notice" id="supply-notice">
+                    ✅ 您当前拥有添加记录的权限。添加的记录将无法修改。
+                </div>
+                <div class="data-status" id="supply-status">
+                    <span>📊 当前有 <span id="supply-count">0</span> 条记录</span>
+                    <span>💾 数据已自动保存</span>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 15px; font-style: italic; color: #666;">
+                实训室名称：<input type="text" id="supply-room-name" value="第1计算机实训室" style="width: 200px; padding: 5px;">
+                年度：<input type="number" id="supply-year" value="2023" min="2000" max="2100" style="width: 80px; padding: 5px;">
+            </div>
+            
+            <table id="supply-table">
+                <thead>
+                    <tr>
+                        <th width="40">序号</th>
+                        <th width="100">领用日期</th>
+                        <th width="120">耗材名称</th>
+                        <th width="120">规格型号</th>
+                        <th width="60">单位</th>
+                        <th width="80">期初库存</th>
+                        <th width="100">本次领用数量</th>
+                        <th width="80">期末库存</th>
+                        <th width="150">用途/使用设备</th>
+                        <th width="80">领用人</th>
+                        <th width="100">发放人</th>
+                        <th width="120">备注</th>
+                        <th width="100">来源设备</th>
+                        <th width="80">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="supply-tbody">
+                    <!-- 记录将通过JavaScript动态添加 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 云端管理界面 -->
+        <div id="cloud-admin" class="table-container">
+            <div class="record-form">
+                <h3 class="form-title">云端数据管理</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>云端状态</label>
+                        <div class="sync-status" style="margin-top: 5px;">
+                            <span class="sync-indicator" id="cloud-indicator"></span>
+                            <span id="cloud-status">正在检测云端连接...</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>本机标识</label>
+                        <input type="text" id="device-id-input" readonly style="background-color: #f8f9fa;">
+                    </div>
+                    <div class="form-group">
+                        <label>同步设置</label>
+                        <div style="margin-top: 8px;">
+                            <label><input type="checkbox" id="auto-sync" checked> 自动同步</label>
+                            <label style="margin-left: 15px;"><input type="checkbox" id="sync-notifications"> 同步通知</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button id="force-sync" class="sync-btn">强制同步所有数据</button>
+                        <button id="view-cloud-data" class="info-btn" style="margin-left: 10px;">查看云端数据</button>
+                    </div>
+                </div>
+                
+                <div class="permission-notice">
+                    ⚠️ 云端功能需要网络连接。数据会定期自动同步到云端服务器。
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 30px;">数据同步统计</h3>
+            <div class="sync-status" style="margin-top: 15px;">
+                <div>
+                    <p>📊 本地数据统计：</p>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>设备维护记录：<span id="local-maintenance-count">0</span> 条</li>
+                        <li>安全巡查记录：<span id="local-safety-count">0</span> 条</li>
+                        <li>耗材领用记录：<span id="local-supply-count">0</span> 条</li>
+                    </ul>
+                </div>
+                <div>
+                    <p>☁️ 云端数据统计：</p>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>设备维护记录：<span id="cloud-maintenance-count">0</span> 条</li>
+                        <li>安全巡查记录：<span id="cloud-safety-count">0</span> 条</li>
+                        <li>耗材领用记录：<span id="cloud-supply-count">0</span> 条</li>
+                        <li>同步设备数：<span id="cloud-device-count">0</span> 台</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 30px;">云端部署说明</h3>
+            <div class="instructions" style="margin-top: 15px;">
+                <h4>后端服务器配置</h4>
+                <p>要启用云端同步功能，需要部署后端服务器。以下是简单的Node.js服务器示例：</p>
+                
+                <div class="code-block">
+// server.js - 简单的云端同步服务器<br>
+const express = require('express');<br>
+const bodyParser = require('body-parser');<br>
+const cors = require('cors');<br>
+<br>
+const app = express();<br>
+app.use(cors());<br>
+app.use(bodyParser.json());<br>
+<br>
+// 模拟数据库<br>
+let cloudData = {<br>
+&nbsp;&nbsp;maintenance: [],<br>
+&nbsp;&nbsp;safety: [],<br>
+&nbsp;&nbsp;supplies: [],<br>
+&nbsp;&nbsp;devices: []<br>
+};<br>
+<br>
+// 同步数据接口<br>
+app.post('/api/sync', (req, res) => {<br>
+&nbsp;&nbsp;const { deviceId, data, timestamp } = req.body;<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;// 记录设备<br>
+&nbsp;&nbsp;if (!cloudData.devices.find(d => d.id === deviceId)) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;cloudData.devices.push({<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;id: deviceId,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lastSync: new Date().toISOString()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;});<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;// 合并数据<br>
+&nbsp;&nbsp;['maintenance', 'safety', 'supplies'].forEach(type => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;if (data[type]) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data[type].forEach(item => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (!cloudData[type].find(existing => existing.id === item.id)) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cloudData[type].push({<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...item,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sourceDevice: deviceId,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;syncTime: new Date().toISOString()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;});<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;res.json({<br>
+&nbsp;&nbsp;&nbsp;&nbsp;success: true,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;message: '同步成功',<br>
+&nbsp;&nbsp;&nbsp;&nbsp;cloudData: cloudData,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;timestamp: new Date().toISOString()<br>
+&nbsp;&nbsp;});<br>
+});<br>
+<br>
+// 获取云端数据接口<br>
+app.get('/api/data', (req, res) => {<br>
+&nbsp;&nbsp;res.json({<br>
+&nbsp;&nbsp;&nbsp;&nbsp;success: true,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;data: cloudData,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;timestamp: new Date().toISOString()<br>
+&nbsp;&nbsp;});<br>
+});<br>
+<br>
+app.listen(3000, () => {<br>
+&nbsp;&nbsp;console.log('云端服务器运行在 http://localhost:3000');<br>
+});<br>
+                </div>
+                
+                <h4>部署步骤：</h4>
+                <ol>
+                    <li>安装Node.js和npm</li>
+                    <li>创建项目文件夹，运行：<code>npm init -y</code></li>
+                    <li>安装依赖：<code>npm install express body-parser cors</code></li>
+                    <li>创建server.js文件，复制上面的代码</li>
+                    <li>运行服务器：<code>node server.js</code></li>
+                    <li>在本系统设置中配置服务器地址</li>
+                </ol>
+                
+                <h4>管理员后台查看：</h4>
+                <p>管理员可以通过访问 <code>http://服务器地址:3000/api/data</code> 查看所有汇总数据。</p>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <div>
+                <button class="print-btn" onclick="window.print()">打印当前表格</button>
+                <button onclick="exportTable()">导出为Excel</button>
+                <button onclick="exportAllData()" class="info-btn">导出全部数据</button>
+            </div>
+            <button id="clear-all-btn" class="danger-btn">清空所有表格</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>云端同步说明</h3>
+            <p><strong>多电脑共享：</strong>在不同电脑上使用系统，数据会自动同步到云端</p>
+            <p><strong>实时同步：</strong>添加记录后自动同步到云端服务器</p>
+            <p><strong>后台汇总：</strong>管理员可以从后台查看所有电脑的汇总数据</p>
+            <p><strong>离线工作：</strong>无网络时可继续工作，网络恢复后自动同步</p>
+            <p><strong>数据安全：</strong>数据在本地和云端都有备份，防止丢失</p>
+            <p><strong>部署要求：</strong>需要部署后端服务器才能启用云端同步功能</p>
+        </div>
+    </div>
+    
+    <!-- 登录模态框 -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">实训室管理系统 - 用户登录</h3>
+            <div class="form-group">
+                <label for="login-username">用户名</label>
+                <input type="text" id="login-username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label for="login-password">密码</label>
+                <input type="password" id="login-password" placeholder="请输入密码">
+            </div>
+            <div class="modal-actions">
+                <button id="cancel-login" class="secondary-btn">取消</button>
+                <button id="confirm-login" class="success-btn">登录</button>
+            </div>
+            <div style="margin-top: 20px; font-size: 0.9em; color: #666; text-align: center;">
+                <p>请使用管理员分配的账号密码登录</p>
+                <p>如有问题请联系系统管理员</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 用户管理模态框 -->
+    <div id="user-manage-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">用户管理</h3>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="new-username">用户名</label>
+                    <input type="text" id="new-username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="new-password">密码</label>
+                    <input type="password" id="new-password" placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <label for="new-displayname">显示名称</label>
+                    <input type="text" id="new-displayname" placeholder="请输入显示名称">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group" style="display: flex; align-items: flex-end;">
+                    <button id="add-user-btn" class="success-btn">添加一般人员账号</button>
+                </div>
+            </div>
+            
+            <h4 style="margin-top: 25px; margin-bottom: 10px;">现有用户列表</h4>
+            <div class="user-list" id="user-list">
+                <!-- 用户列表将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="modal-actions">
+                <button id="close-user-manage" class="secondary-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 数据备份/恢复模态框 -->
+    <div id="data-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">数据管理</h3>
+            
+            <div style="margin-bottom: 20px;">
+                <h4>云端服务器设置</h4>
+                <div class="form-group">
+                    <label for="server-url">服务器地址</label>
+                    <input type="text" id="server-url" placeholder="http://localhost:3000" value="http://localhost:3000">
+                </div>
+                <button id="test-server" class="info-btn" style="margin-top: 10px;">测试服务器连接</button>
+            </div>
+            
+            <div style="margin-bottom: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                <h4>数据备份</h4>
+                <p>将当前所有数据导出为JSON文件，可用于数据迁移或备份。</p>
+                <button id="export-json-btn" class="success-btn" style="width: 100%;">导出全部数据为JSON文件</button>
+            </div>
+            
+            <div style="margin-bottom: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                <h4>数据恢复</h4>
+                <p>从JSON文件导入数据，会覆盖当前所有数据，请谨慎操作。</p>
+                <input type="file" id="import-file" accept=".json" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px;">
+                <button id="import-json-btn" class="warning-btn" style="width: 100%;">从JSON文件导入数据</button>
+            </div>
+            
+            <div class="modal-actions">
+                <button id="close-data-modal" class="secondary-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 云端数据查看模态框 -->
+    <div id="cloud-data-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">云端数据查看</h3>
+            <div id="cloud-data-content">
+                <p>正在加载云端数据...</p>
+            </div>
+            <div class="modal-actions">
+                <button id="close-cloud-data" class="secondary-btn">关闭</button>
+                <button id="refresh-cloud-data" class="info-btn">刷新数据</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 确认删除模态框 -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">确认删除</h3>
+            <p id="confirm-message">您确定要删除这条记录吗？此操作不可恢复。</p>
+            <div class="modal-actions">
+                <button id="cancel-delete" class="secondary-btn">取消</button>
+                <button id="confirm-delete" class="danger-btn">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 用户数据库（模拟） - 创建30个一般人员账号
+        let userDatabase = {
+            // 管理员账号
+            'admin': {
+                username: 'admin',
+                password: 'admin123',
+                displayName: '系统管理员',
+                role: 'admin',
+                isActive: true,
+                created: '2023-01-01'
+            },
+            // 30个一般人员账号
+            'user001': { username: 'user001', password: 'lab@2023', displayName: '实训员001', role: 'user', isActive: true, created: '2023-10-01' },
+            'user002': { username: 'user002', password: 'lab@2023', displayName: '实训员002', role: 'user', isActive: true, created: '2023-10-01' },
+            'user003': { username: 'user003', password: 'lab@2023', displayName: '实训员003', role: 'user', isActive: true, created: '2023-10-01' },
+            'user004': { username: 'user004', password: 'lab@2023', displayName: '实训员004', role: 'user', isActive: true, created: '2023-10-01' },
+            'user005': { username: 'user005', password: 'lab@2023', displayName: '实训员005', role: 'user', isActive: true, created: '2023-10-01' },
+            'user006': { username: 'user006', password: 'lab@2023', displayName: '实训员006', role: 'user', isActive: true, created: '2023-10-01' },
+            'user007': { username: 'user007', password: 'lab@2023', displayName: '实训员007', role: 'user', isActive: true, created: '2023-10-01' },
+            'user008': { username: 'user008', password: 'lab@2023', displayName: '实训员008', role: 'user', isActive: true, created: '2023-10-01' },
+            'user009': { username: 'user009', password: 'lab@2023', displayName: '实训员009', role: 'user', isActive: true, created: '2023-10-01' },
+            'user010': { username: 'user010', password: 'lab@2023', displayName: '实训员010', role: 'user', isActive: true, created: '2023-10-01' },
+            'user011': { username: 'user011', password: 'lab@2023', displayName: '实训员011', role: 'user', isActive: true, created: '2023-10-01' },
+            'user012': { username: 'user012', password: 'lab@2023', displayName: '实训员012', role: 'user', isActive: true, created: '2023-10-01' },
+            'user013': { username: 'user013', password: 'lab@2023', displayName: '实训员013', role: 'user', isActive: true, created: '2023-10-01' },
+            'user014': { username: 'user014', password: 'lab@2023', displayName: '实训员014', role: 'user', isActive: true, created: '2023-10-01' },
+            'user015': { username: 'user015', password: 'lab@2023', displayName: '实训员015', role: 'user', isActive: true, created: '2023-10-01' },
+            'user016': { username: 'user016', password: 'lab@2023', displayName: '实训员016', role: 'user', isActive: true, created: '2023-10-01' },
+            'user017': { username: 'user017', password: 'lab@2023', displayName: '实训员017', role: 'user', isActive: true, created: '2023-10-01' },
+            'user018': { username: 'user018', password: 'lab@2023', displayName: '实训员018', role: 'user', isActive: true, created: '2023-10-01' },
+            'user019': { username: 'user019', password: 'lab@2023', displayName: '实训员019', role: 'user', isActive: true, created: '2023-10-01' },
+            'user020': { username: 'user020', password: 'lab@2023', displayName: '实训员020', role: 'user', isActive: true, created: '2023-10-01' },
+            'user021': { username: 'user021', password: 'lab@2023', displayName: '实训员021', role: 'user', isActive: true, created: '2023-10-01' },
+            'user022': { username: 'user022', password: 'lab@2023', displayName: '实训员022', role: 'user', isActive: true, created: '2023-10-01' },
+            'user023': { username: 'user023', password: 'lab@2023', displayName: '实训员023', role: 'user', isActive: true, created: '2023-10-01' },
+            'user024': { username: 'user024', password: 'lab@2023', displayName: '实训员024', role: 'user', isActive: true, created: '2023-10-01' },
+            'user025': { username: 'user025', password: 'lab@2023', displayName: '实训员025', role: 'user', isActive: true, created: '2023-10-01' },
+            'user026': { username: 'user026', password: 'lab@2023', displayName: '实训员026', role: 'user', isActive: true, created: '2023-10-01' },
+            'user027': { username: 'user027', password: 'lab@2023', displayName: '实训员027', role: 'user', isActive: true, created: '2023-10-01' },
+            'user028': { username: 'user028', password: 'lab@2023', displayName: '实训员028', role: 'user', isActive: true, created: '2023-10-01' },
+            'user029': { username: 'user029', password: 'lab@2023', displayName: '实训员029', role: 'user', isActive: true, created: '2023-10-01' },
+            'user030': { username: 'user030', password: 'lab@2023', displayName: '实训员030', role: 'user', isActive: true, created: '2023-10-01' }
+        };
+        
+        // 数据存储对象
+        let appData = {
+            maintenance: [],
+            safety: [],
+            supplies: [],
+            recordIdCounter: 1,
+            lastSaveTime: null,
+            lastSyncTime: null,
+            appVersion: '2.0.0',
+            deviceId: null,
+            pendingSync: false
+        };
+        
+        // 云端服务器设置
+        let cloudConfig = {
+            serverUrl: 'http://localhost:3000',
+            autoSync: true,
+            syncInterval: 30000, // 30秒
+            lastSyncSuccess: false,
+            syncInProgress: false
+        };
+        
+        // 当前登录用户
+        let currentUser = null;
+        let currentUserRole = 'guest'; // 'admin', 'user', 'guest'
+        
+        // 云端数据缓存
+        let cloudDataCache = {
+            maintenance: [],
+            safety: [],
+            supplies: [],
+            devices: [],
+            lastUpdate: null
+        };
+        
+        // DOM加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载保存的数据
+            loadSavedData();
+            
+            // 初始化设备ID
+            initDeviceId();
+            
+            // 显示登录模态框
+            setTimeout(() => {
+                document.getElementById('login-modal').style.display = 'flex';
+            }, 300);
+            
+            // 绑定事件监听器
+            bindEventListeners();
+            
+            // 初始化日期
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('record-date').value = today;
+            document.getElementById('inspection-date').value = today;
+            document.getElementById('supply-date').value = today;
+            
+            // 开始同步检测
+            startSyncMonitoring();
+            
+            // 更新数据统计
+            updateDataStats();
+        });
+        
+        // 初始化设备ID
+        function initDeviceId() {
+            let deviceId = localStorage.getItem('lab_device_id');
+            if (!deviceId) {
+                // 生成唯一设备ID
+                deviceId = 'device_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('lab_device_id', deviceId);
+            }
+            appData.deviceId = deviceId;
+            document.getElementById('device-id-input').value = deviceId;
+        }
+        
+        // 加载保存的数据
+        function loadSavedData() {
+            try {
+                // 尝试从localStorage加载数据
+                const savedData = localStorage.getItem('lab_management_data');
+                const savedUsers = localStorage.getItem('lab_management_users');
+                const savedConfig = localStorage.getItem('lab_cloud_config');
+                
+                if (savedData) {
+                    const parsedData = JSON.parse(savedData);
+                    
+                    // 合并数据，确保不会丢失已有结构
+                    Object.assign(appData, parsedData);
+                    
+                    // 确保必要的属性存在
+                    if (!appData.maintenance) appData.maintenance = [];
+                    if (!appData.safety) appData.safety = [];
+                    if (!appData.supplies) appData.supplies = [];
+                    if (!appData.recordIdCounter) appData.recordIdCounter = 1;
+                    
+                    console.log('数据加载成功:', appData);
+                }
+                
+                if (savedUsers) {
+                    const parsedUsers = JSON.parse(savedUsers);
+                    // 合并用户数据，但保留默认用户
+                    Object.assign(userDatabase, parsedUsers);
+                }
+                
+                if (savedConfig) {
+                    const parsedConfig = JSON.parse(savedConfig);
+                    Object.assign(cloudConfig, parsedConfig);
+                    
+                    // 更新UI
+                    document.getElementById('server-url').value = cloudConfig.serverUrl;
+                    document.getElementById('auto-sync').checked = cloudConfig.autoSync;
+                }
+                
+                // 渲染加载的数据
+                renderAllData();
+                
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                alert('加载保存的数据时出错，将使用初始数据。');
+                
+                // 使用初始示例数据
+                initExampleData();
+            }
+        }
+        
+        // 渲染所有数据
+        function renderAllData() {
+            // 清空表格
+            document.getElementById('maintenance-tbody').innerHTML = '';
+            document.getElementById('safety-tbody').innerHTML = '';
+            document.getElementById('supply-tbody').innerHTML = '';
+            
+            // 渲染设备维护数据
+            appData.maintenance.forEach(item => {
+                addMaintenanceRow(item);
+            });
+            
+            // 渲染安全巡查数据
+            appData.safety.forEach(item => {
+                addSafetyRow(item);
+            });
+            
+            // 渲染耗材领用数据
+            appData.supplies.forEach(item => {
+                addSupplyRow(item);
+            });
+            
+            // 更新记录计数器
+            updateRecordIdCounter();
+            
+            // 更新数据统计
+            updateDataStats();
+        }
+        
+        // 初始化示例数据（仅在第一次使用或数据为空时）
+        function initExampleData() {
+            // 检查是否需要添加示例数据
+            if (appData.maintenance.length === 0) {
+                appData.maintenance = [
+                    {
+                        id: 1,
+                        deviceName: '台式机',
+                        deviceId: 'A01',
+                        date: '2023-10-26',
+                        type: '日常维护',
+                        problem: '系统运行缓慢，C盘空间不足',
+                        action: '运行磁盘清理，卸载无用软件，优化启动项',
+                        result: '正常',
+                        processor: '张三',
+                        confirmer: '李老师',
+                        remark: '',
+                        sourceDevice: appData.deviceId || 'local',
+                        syncTime: null
+                    },
+                    {
+                        id: 2,
+                        deviceName: '投影仪',
+                        deviceId: '第1实训室',
+                        date: '2023-10-27',
+                        type: '故障维修',
+                        problem: '开机无显示，灯泡指示灯闪烁',
+                        action: '报修后，工程师更换灯泡',
+                        result: '正常',
+                        processor: '王工',
+                        confirmer: '张三',
+                        remark: '保修期内',
+                        sourceDevice: appData.deviceId || 'local',
+                        syncTime: null
+                    }
+                ];
+            }
+            
+            if (appData.safety.length === 0) {
+                appData.safety = [
+                    {
+                        id: 1,
+                        date: '2023-10-26',
+                        power: '正常',
+                        equipment: '3号机散热风扇异响',
+                        fire: '正常',
+                        environment: '正常',
+                        network: '正常',
+                        handling: '已标记3号机，报修',
+                        inspector: '张三',
+                        sourceDevice: appData.deviceId || 'local',
+                        syncTime: null
+                    },
+                    {
+                        id: 2,
+                        date: '2023-10-27',
+                        power: '发现一个插排串接',
+                        equipment: '正常',
+                        fire: '后门通道有杂物',
+                        environment: '地面有零食袋',
+                        network: '正常',
+                        handling: '已移除杂物、垃圾；教育学生，整改插排',
+                        inspector: '张三',
+                        sourceDevice: appData.deviceId || 'local',
+                        syncTime: null
+                    }
+                ];
+            }
+            
+            if (appData.supplies.length === 0) {
+                appData.supplies = [
+                    {
+                        id: 1,
+                        date: '2023-10-01',
+                        name: '键盘',
+                        spec: 'KB-101',
+                        unit: '个',
+                        start: 5,
+                        quantity: 2,
+                        end: 3,
+                        purpose: 'A01、A02机更换',
+                        receiver: '张三',
+                        issuer: '李四（仓库）',
+                        remark: '',
+                        sourceDevice: appData.deviceId || 'local',
+                        syncTime: null
+                    },
+                    {
+                        id: 2,
+                        date: '2023-10-15',
+                        name: '网线',
+                        spec: 'CAT6-3米',
+                        unit: '根',
+                        start: 20,
+                        quantity: 5,
+                        end: 15,
+                        purpose: '网络实训拓展',
+                        receiver: '王老师',
+                        issuer: '张三',
+                        remark: '教学使用',
+                        sourceDevice: appData.deviceId || 'local',
+                        syncTime: null
+                    }
+                ];
+            }
+            
+            // 保存数据并渲染
+            saveAllData();
+            renderAllData();
+        }
+        
+        // 保存所有数据到localStorage
+        function saveAllData() {
+            try {
+                // 更新最后保存时间
+                appData.lastSaveTime = new Date().toISOString();
+                
+                // 标记有待同步数据
+                appData.pendingSync = true;
+                
+                // 保存应用数据
+                localStorage.setItem('lab_management_data', JSON.stringify(appData));
+                
+                // 保存用户数据
+                localStorage.setItem('lab_management_users', JSON.stringify(userDatabase));
+                
+                // 保存云端配置
+                localStorage.setItem('lab_cloud_config', JSON.stringify(cloudConfig));
+                
+                // 更新数据统计显示
+                updateDataStats();
+                
+                // 显示保存成功提示（短暂显示）
+                const statusElements = document.querySelectorAll('.data-status span:nth-child(2)');
+                statusElements.forEach(el => {
+                    const originalText = el.textContent;
+                    el.textContent = '💾 数据已保存 ' + new Date().toLocaleTimeString().slice(0,5);
+                    
+                    // 3秒后恢复原文本
+                    setTimeout(() => {
+                        el.textContent = originalText;
+                    }, 3000);
+                });
+                
+                console.log('数据保存成功:', new Date().toLocaleString());
+                
+                // 触发同步
+                if (cloudConfig.autoSync) {
+                    syncWithCloud();
+                }
+                
+            } catch (error) {
+                console.error('保存数据失败:', error);
+                alert('保存数据时出错，请检查浏览器存储空间。');
+            }
+        }
+        
+        // 开始同步监测
+        function startSyncMonitoring() {
+            // 初始状态检查
+            updateSyncStatus();
+            
+            // 定期检查网络和同步状态
+            setInterval(() => {
+                updateSyncStatus();
+                
+                // 自动同步
+                if (cloudConfig.autoSync && appData.pendingSync && !cloudConfig.syncInProgress) {
+                    syncWithCloud();
+                }
+            }, 10000); // 每10秒检查一次
+            
+            // 定期同步云端数据
+            setInterval(() => {
+                if (cloudConfig.autoSync && cloudConfig.lastSyncSuccess && !cloudConfig.syncInProgress) {
+                    syncFromCloud();
+                }
+            }, cloudConfig.syncInterval);
+        }
+        
+        // 更新同步状态显示
+        function updateSyncStatus() {
+            const isOnline = navigator.onLine;
+            const indicator = document.getElementById('sync-indicator');
+            const message = document.getElementById('sync-message');
+            const lastSync = document.getElementById('last-sync-time');
+            
+            // 云端管理界面的指示器
+            const cloudIndicator = document.getElementById('cloud-indicator');
+            const cloudStatus = document.getElementById('cloud-status');
+            
+            if (isOnline) {
+                indicator.className = 'sync-indicator sync-online';
+                message.textContent = '已连接到网络';
+                
+                if (cloudConfig.lastSyncSuccess) {
+                    cloudIndicator.className = 'sync-indicator sync-online';
+                    cloudStatus.textContent = '云端连接正常';
+                } else {
+                    cloudIndicator.className = 'sync-indicator sync-offline';
+                    cloudStatus.textContent = '云端连接失败';
+                }
+            } else {
+                indicator.className = 'sync-indicator sync-offline';
+                message.textContent = '网络已断开';
+                
+                cloudIndicator.className = 'sync-indicator sync-offline';
+                cloudStatus.textContent = '网络连接已断开';
+            }
+            
+            if (cloudConfig.syncInProgress) {
+                indicator.className = 'sync-indicator sync-syncing';
+                message.textContent = '正在同步数据...';
+                
+                cloudIndicator.className = 'sync-indicator sync-syncing';
+                cloudStatus.textContent = '正在同步数据...';
+            }
+            
+            // 显示最后同步时间
+            if (appData.lastSyncTime) {
+                const syncTime = new Date(appData.lastSyncTime);
+                lastSync.textContent = '最后同步: ' + syncTime.toLocaleTimeString();
+            } else {
+                lastSync.textContent = '最后同步: 从未同步';
+            }
+        }
+        
+        // 同步数据到云端
+        async function syncWithCloud() {
+            if (!navigator.onLine) {
+                console.log('网络未连接，跳过同步');
+                return;
+            }
+            
+            if (cloudConfig.syncInProgress) {
+                console.log('同步正在进行中，跳过');
+                return;
+            }
+            
+            try {
+                cloudConfig.syncInProgress = true;
+                updateSyncStatus();
+                
+                // 准备同步数据
+                const syncData = {
+                    deviceId: appData.deviceId,
+                    data: {
+                        maintenance: appData.maintenance.filter(item => !item.syncTime),
+                        safety: appData.safety.filter(item => !item.syncTime),
+                        supplies: appData.supplies.filter(item => !item.syncTime)
+                    },
+                    timestamp: new Date().toISOString()
+                };
+                
+                // 检查是否有需要同步的数据
+                const hasDataToSync = syncData.data.maintenance.length > 0 || 
+                                    syncData.data.safety.length > 0 || 
+                                    syncData.data.supplies.length > 0;
+                
+                if (!hasDataToSync) {
+                    console.log('没有需要同步的数据');
+                    cloudConfig.syncInProgress = false;
+                    updateSyncStatus();
+                    return;
+                }
+                
+                console.log('开始同步数据到云端:', syncData);
+                
+                // 发送数据到服务器
+                const response = await fetch(`${cloudConfig.serverUrl}/api/sync`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(syncData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`服务器响应错误: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // 标记已同步的数据
+                    ['maintenance', 'safety', 'supplies'].forEach(type => {
+                        appData[type].forEach(item => {
+                            if (!item.syncTime) {
+                                item.syncTime = new Date().toISOString();
+                            }
+                        });
+                    });
+                    
+                    appData.pendingSync = false;
+                    appData.lastSyncTime = new Date().toISOString();
+                    cloudConfig.lastSyncSuccess = true;
+                    
+                    // 更新云端数据缓存
+                    if (result.cloudData) {
+                        cloudDataCache = result.cloudData;
+                        cloudDataCache.lastUpdate = new Date().toISOString();
+                        updateCloudDataStats();
+                    }
+                    
+                    // 保存更新后的数据
+                    localStorage.setItem('lab_management_data', JSON.stringify(appData));
+                    
+                    console.log('同步成功:', result);
+                    
+                    // 显示同步成功通知
+                    if (document.getElementById('sync-notifications').checked) {
+                        showNotification('数据同步成功', 'success');
+                    }
+                    
+                } else {
+                    throw new Error(result.message || '同步失败');
+                }
+                
+            } catch (error) {
+                console.error('同步失败:', error);
+                cloudConfig.lastSyncSuccess = false;
+                
+                // 显示同步失败通知
+                if (document.getElementById('sync-notifications').checked) {
+                    showNotification('数据同步失败: ' + error.message, 'error');
+                }
+                
+            } finally {
+                cloudConfig.syncInProgress = false;
+                updateSyncStatus();
+            }
+        }
+        
+        // 从云端同步数据
+        async function syncFromCloud() {
+            if (!navigator.onLine) {
+                console.log('网络未连接，跳过从云端同步');
+                return;
+            }
+            
+            if (cloudConfig.syncInProgress) {
+                console.log('同步正在进行中，跳过');
+                return;
+            }
+            
+            try {
+                cloudConfig.syncInProgress = true;
+                updateSyncStatus();
+                
+                console.log('从云端获取数据...');
+                
+                // 从服务器获取数据
+                const response = await fetch(`${cloudConfig.serverUrl}/api/data`);
+                
+                if (!response.ok) {
+                    throw new Error(`服务器响应错误: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    // 更新云端数据缓存
+                    cloudDataCache = result.data;
+                    cloudDataCache.lastUpdate = new Date().toISOString();
+                    
+                    cloudConfig.lastSyncSuccess = true;
+                    appData.lastSyncTime = new Date().toISOString();
+                    
+                    // 合并云端数据到本地（避免重复）
+                    mergeCloudData();
+                    
+                    // 更新统计
+                    updateCloudDataStats();
+                    
+                    console.log('从云端同步成功:', result);
+                    
+                    // 显示同步成功通知
+                    if (document.getElementById('sync-notifications').checked) {
+                        showNotification('已从云端更新数据', 'success');
+                    }
+                    
+                } else {
+                    throw new Error(result.message || '获取数据失败');
+                }
+                
+            } catch (error) {
+                console.error('从云端同步失败:', error);
+                cloudConfig.lastSyncSuccess = false;
+                
+            } finally {
+                cloudConfig.syncInProgress = false;
+                updateSyncStatus();
+            }
+        }
+        
+        // 合并云端数据到本地
+        function mergeCloudData() {
+            let hasNewData = false;
+            
+            // 合并设备维护数据
+            cloudDataCache.maintenance.forEach(cloudItem => {
+                const existing = appData.maintenance.find(item => item.id === cloudItem.id);
+                if (!existing) {
+                    appData.maintenance.push({
+                        ...cloudItem,
+                        sourceDevice: cloudItem.sourceDevice || 'cloud'
+                    });
+                    hasNewData = true;
+                }
+            });
+            
+            // 合并安全巡查数据
+            cloudDataCache.safety.forEach(cloudItem => {
+                const existing = appData.safety.find(item => item.id === cloudItem.id);
+                if (!existing) {
+                    appData.safety.push({
+                        ...cloudItem,
+                        sourceDevice: cloudItem.sourceDevice || 'cloud'
+                    });
+                    hasNewData = true;
+                }
+            });
+            
+            // 合并耗材领用数据
+            cloudDataCache.supplies.forEach(cloudItem => {
+                const existing = appData.supplies.find(item => item.id === cloudItem.id);
+                if (!existing) {
+                    appData.supplies.push({
+                        ...cloudItem,
+                        sourceDevice: cloudItem.sourceDevice || 'cloud'
+                    });
+                    hasNewData = true;
+                }
+            });
+            
+            if (hasNewData) {
+                // 重新渲染数据
+                renderAllData();
+                
+                // 保存数据
+                localStorage.setItem('lab_management_data', JSON.stringify(appData));
+            }
+        }
+        
+        // 更新数据统计
+        function updateDataStats() {
+            // 更新计数显示
+            document.getElementById('maintenance-count').textContent = appData.maintenance.length;
+            document.getElementById('safety-count').textContent = appData.safety.length;
+            document.getElementById('supply-count').textContent = appData.supplies.length;
+            
+            // 更新云端管理界面的本地统计
+            document.getElementById('local-maintenance-count').textContent = appData.maintenance.length;
+            document.getElementById('local-safety-count').textContent = appData.safety.length;
+            document.getElementById('local-supply-count').textContent = appData.supplies.length;
+        }
+        
+        // 更新云端数据统计
+        function updateCloudDataStats() {
+            document.getElementById('cloud-maintenance-count').textContent = cloudDataCache.maintenance.length;
+            document.getElementById('cloud-safety-count').textContent = cloudDataCache.safety.length;
+            document.getElementById('cloud-supply-count').textContent = cloudDataCache.supplies.length;
+            document.getElementById('cloud-device-count').textContent = cloudDataCache.devices.length;
+        }
+        
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            // 创建通知元素
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: bold;
+                z-index: 2000;
+                animation: slideIn 0.3s ease-out;
+            `;
+            
+            if (type === 'success') {
+                notification.style.backgroundColor = '#28a745';
+            } else if (type === 'error') {
+                notification.style.backgroundColor = '#dc3545';
+            } else {
+                notification.style.backgroundColor = '#17a2b8';
+            }
+            
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // 绑定所有事件监听器
+        function bindEventListeners() {
+            // 标签页切换
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // 移除所有标签和内容的活动状态
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.table-container').forEach(c => c.classList.remove('active'));
+                    
+                    // 激活当前标签和对应内容
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // 用户管理按钮
+            document.getElementById('user-manage-btn').addEventListener('click', function() {
+                if (currentUserRole !== 'admin') {
+                    alert('只有管理员可以管理用户！');
+                    return;
+                }
+                
+                showUserManageModal();
+            });
+            
+            // 数据备份按钮
+            document.getElementById('backup-data').addEventListener('click', function() {
+                showDataModal();
+            });
+            
+            // 立即同步按钮
+            document.getElementById('sync-now').addEventListener('click', function() {
+                syncWithCloud();
+            });
+            
+            // 强制同步按钮
+            document.getElementById('force-sync').addEventListener('click', function() {
+                syncWithCloud();
+                setTimeout(() => syncFromCloud(), 2000);
+            });
+            
+            // 查看云端数据按钮
+            document.getElementById('view-cloud-data').addEventListener('click', function() {
+                showCloudDataModal();
+            });
+            
+            // 退出登录按钮
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                logout();
+            });
+            
+            // 登录模态框
+            document.getElementById('cancel-login').addEventListener('click', function() {
+                // 不允许取消登录，必须登录才能使用
+                if (!currentUser) {
+                    alert('请先登录才能使用系统！');
+                    return;
+                }
+                document.getElementById('login-modal').style.display = 'none';
+            });
+            
+            document.getElementById('confirm-login').addEventListener('click', function() {
+                const username = document.getElementById('login-username').value.trim();
+                const password = document.getElementById('login-password').value.trim();
+                
+                // 简单验证
+                if (!username || !password) {
+                    alert('请输入用户名和密码');
+                    return;
+                }
+                
+                login(username, password);
+            });
+            
+            // 用户管理模态框
+            document.getElementById('close-user-manage').addEventListener('click', function() {
+                document.getElementById('user-manage-modal').style.display = 'none';
+            });
+            
+            document.getElementById('add-user-btn').addEventListener('click', function() {
+                addNewUser();
+            });
+            
+            // 数据管理模态框
+            document.getElementById('close-data-modal').addEventListener('click', function() {
+                document.getElementById('data-modal').style.display = 'none';
+            });
+            
+            document.getElementById('export-json-btn').addEventListener('click', function() {
+                exportAllDataAsJSON();
+            });
+            
+            document.getElementById('import-json-btn').addEventListener('click', function() {
+                importDataFromJSON();
+            });
+            
+            document.getElementById('test-server').addEventListener('click', function() {
+                testServerConnection();
+            });
+            
+            // 云端数据查看模态框
+            document.getElementById('close-cloud-data').addEventListener('click', function() {
+                document.getElementById('cloud-data-modal').style.display = 'none';
+            });
+            
+            document.getElementById('refresh-cloud-data').addEventListener('click', function() {
+                refreshCloudData();
+            });
+            
+            // 同步设置
+            document.getElementById('auto-sync').addEventListener('change', function() {
+                cloudConfig.autoSync = this.checked;
+                localStorage.setItem('lab_cloud_config', JSON.stringify(cloudConfig));
+            });
+            
+            document.getElementById('sync-notifications').addEventListener('change', function() {
+                // 保存设置
+                const settings = JSON.parse(localStorage.getItem('lab_settings') || '{}');
+                settings.syncNotifications = this.checked;
+                localStorage.setItem('lab_settings', JSON.stringify(settings));
+            });
+            
+            // 服务器地址设置
+            document.getElementById('server-url').addEventListener('change', function() {
+                cloudConfig.serverUrl = this.value.trim();
+                localStorage.setItem('lab_cloud_config', JSON.stringify(cloudConfig));
+            });
+            
+            // 计算期末库存
+            document.getElementById('supply-quantity').addEventListener('input', function() {
+                const start = parseInt(document.getElementById('supply-start').value) || 0;
+                const quantity = parseInt(this.value) || 0;
+                const end = start - quantity;
+                document.getElementById('supply-end').value = end >= 0 ? end : 0;
+            });
+            
+            document.getElementById('supply-start').addEventListener('input', function() {
+                const start = parseInt(this.value) || 0;
+                const quantity = parseInt(document.getElementById('supply-quantity').value) || 0;
+                const end = start - quantity;
+                document.getElementById('supply-end').value = end >= 0 ? end : 0;
+            });
+            
+            // 添加设备维护记录
+            document.getElementById('add-maintenance').addEventListener('click', addMaintenanceRecord);
+            
+            // 添加安全巡查记录
+            document.getElementById('add-safety').addEventListener('click', addSafetyRecord);
+            
+            // 添加耗材领用记录
+            document.getElementById('add-supply').addEventListener('click', addSupplyRecord);
+            
+            // 清空表单功能
+            document.getElementById('clear-maintenance-form').addEventListener('click', function() {
+                document.getElementById('device-name').value = '';
+                document.getElementById('device-id').value = '';
+                document.getElementById('record-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('issue-type').value = '日常维护';
+                document.getElementById('problem-desc').value = '';
+                document.getElementById('action').value = '';
+                document.getElementById('result').value = '正常';
+                document.getElementById('processor').value = '';
+                document.getElementById('confirmer').value = '';
+                document.getElementById('remark').value = '';
+            });
+            
+            document.getElementById('clear-safety-form').addEventListener('click', function() {
+                document.getElementById('inspection-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('power-status').value = '正常';
+                document.getElementById('equipment-status').value = '正常';
+                document.getElementById('fire-status').value = '正常';
+                document.getElementById('environment-status').value = '正常';
+                document.getElementById('network-status').value = '正常';
+                document.getElementById('problem-handling').value = '';
+                document.getElementById('inspector').value = '';
+            });
+            
+            document.getElementById('clear-supply-form').addEventListener('click', function() {
+                document.getElementById('supply-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('supply-name').value = '';
+                document.getElementById('supply-spec').value = '';
+                document.getElementById('supply-unit').value = '';
+                document.getElementById('supply-start').value = '5';
+                document.getElementById('supply-quantity').value = '2';
+                document.getElementById('supply-end').value = '3';
+                document.getElementById('supply-purpose').value = '';
+                document.getElementById('supply-receiver').value = '';
+                document.getElementById('supply-issuer').value = '';
+                document.getElementById('supply-remark').value = '';
+            });
+            
+            // 清空所有表格
+            document.getElementById('clear-all-btn').addEventListener('click', function() {
+                if (currentUserRole !== 'admin') {
+                    alert('只有管理员可以清空表格！');
+                    return;
+                }
+                
+                if (confirm('确定要清空所有表格数据吗？此操作不可恢复，建议先备份数据。')) {
+                    // 清空数据
+                    appData.maintenance = [];
+                    appData.safety = [];
+                    appData.supplies = [];
+                    appData.recordIdCounter = 1;
+                    
+                    // 清空表格显示
+                    document.getElementById('maintenance-tbody').innerHTML = '';
+                    document.getElementById('safety-tbody').innerHTML = '';
+                    document.getElementById('supply-tbody').innerHTML = '';
+                    
+                    // 保存数据
+                    saveAllData();
+                    
+                    alert('所有表格已清空！');
+                }
+            });
+            
+            // 确认删除模态框
+            document.getElementById('cancel-delete').addEventListener('click', function() {
+                document.getElementById('confirm-modal').style.display = 'none';
+            });
+            
+            document.getElementById('confirm-delete').addEventListener('click', function() {
+                const recordId = parseInt(document.getElementById('confirm-modal').dataset.recordId);
+                const tableType = document.getElementById('confirm-modal').dataset.tableType;
+                
+                // 根据表格类型删除对应的记录
+                if (tableType === 'maintenance') {
+                    // 从数据数组中删除
+                    appData.maintenance = appData.maintenance.filter(item => item.id !== recordId);
+                    
+                    // 从DOM中删除
+                    const row = document.querySelector(`#maintenance-tbody tr[data-id="${recordId}"]`);
+                    if (row) row.remove();
+                } else if (tableType === 'safety') {
+                    // 从数据数组中删除
+                    appData.safety = appData.safety.filter(item => item.id !== recordId);
+                    
+                    // 从DOM中删除
+                    const row = document.querySelector(`#safety-tbody tr[data-id="${recordId}"]`);
+                    if (row) row.remove();
+                } else if (tableType === 'supply') {
+                    // 从数据数组中删除
+                    appData.supplies = appData.supplies.filter(item => item.id !== recordId);
+                    
+                    // 从DOM中删除
+                    const row = document.querySelector(`#supply-tbody tr[data-id="${recordId}"]`);
+                    if (row) row.remove();
+                }
+                
+                // 重新排序和保存
+                renumberRows();
+                saveAllData();
+                document.getElementById('confirm-modal').style.display = 'none';
+            });
+            
+            // 允许按Enter键登录
+            document.getElementById('login-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('confirm-login').click();
+                }
+            });
+            
+            // 在页面关闭或刷新前保存数据
+            window.addEventListener('beforeunload', function() {
+                saveAllData();
+            });
+            
+            // 监听网络状态变化
+            window.addEventListener('online', function() {
+                updateSyncStatus();
+                if (cloudConfig.autoSync && appData.pendingSync) {
+                    setTimeout(() => syncWithCloud(), 1000);
+                }
+            });
+            
+            window.addEventListener('offline', function() {
+                updateSyncStatus();
+            });
+        }
+        
+        // 用户登录
+        function login(username, password) {
+            const user = userDatabase[username];
+            
+            if (!user) {
+                alert('用户名不存在！');
+                return;
+            }
+            
+            if (user.password !== password) {
+                alert('密码错误！');
+                return;
+            }
+            
+            if (!user.isActive) {
+                alert('该账号已被禁用，请联系管理员！');
+                return;
+            }
+            
+            // 登录成功
+            currentUser = user;
+            currentUserRole = user.role;
+            
+            // 更新UI
+            updateUIForUser();
+            
+            // 关闭登录模态框
+            document.getElementById('login-modal').style.display = 'none';
+            
+            // 清空登录表单
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            
+            alert(`欢迎回来，${user.displayName}！`);
+        }
+        
+        // 退出登录
+        function logout() {
+            // 保存数据
+            saveAllData();
+            
+            currentUser = null;
+            currentUserRole = 'guest';
+            
+            // 更新UI
+            updateUIForUser();
+            
+            // 显示登录模态框
+            document.getElementById('login-modal').style.display = 'flex';
+            
+            alert('您已成功退出登录！');
+        }
+        
+        // 更新用户界面
+        function updateUIForUser() {
+            const isAdmin = currentUserRole === 'admin';
+            const isUser = currentUserRole === 'user';
+            const isGuest = currentUserRole === 'guest';
+            
+            // 更新用户信息显示
+            if (currentUser) {
+                document.getElementById('current-user').textContent = currentUser.displayName;
+                document.getElementById('user-id-display').textContent = `ID: ${currentUser.username}`;
+                
+                const badge = document.getElementById('user-badge');
+                badge.textContent = isAdmin ? '管理员' : '一般人员';
+                badge.className = isAdmin ? 'admin-badge' : 'user-badge';
+                
+                // 显示用户管理按钮（仅管理员）
+                document.getElementById('user-manage-btn').style.display = isAdmin ? 'inline-block' : 'none';
+                document.getElementById('backup-data').style.display = isAdmin ? 'inline-block' : 'none';
+                document.getElementById('sync-now').style.display = isAdmin ? 'inline-block' : 'none';
+            } else {
+                document.getElementById('current-user').textContent = '未登录';
+                document.getElementById('user-id-display').textContent = 'ID: -';
+                document.getElementById('user-badge').textContent = '未登录';
+                document.getElementById('user-badge').className = 'user-badge';
+                document.getElementById('user-manage-btn').style.display = 'none';
+                document.getElementById('backup-data').style.display = 'none';
+                document.getElementById('sync-now').style.display = 'none';
+            }
+            
+            // 更新权限提示
+            let noticeText = '';
+            if (isAdmin) {
+                noticeText = '✅ 您当前拥有管理员权限，可以添加和删除记录，管理用户账号。';
+            } else if (isUser) {
+                noticeText = '✅ 您当前拥有添加记录的权限。添加的记录将无法修改或删除。';
+            } else {
+                noticeText = '⚠️ 请先登录以使用系统功能。';
+            }
+            
+            document.getElementById('maintenance-notice').textContent = noticeText;
+            document.getElementById('safety-notice').textContent = noticeText;
+            document.getElementById('supply-notice').textContent = noticeText;
+            
+            // 更新按钮状态
+            const canAddRecord = isAdmin || isUser;
+            document.getElementById('add-maintenance').disabled = !canAddRecord;
+            document.getElementById('add-safety').disabled = !canAddRecord;
+            document.getElementById('add-supply').disabled = !canAddRecord;
+            document.getElementById('clear-all-btn').disabled = !isAdmin;
+            
+            // 更新所有删除按钮状态
+            updateDeleteButtonsVisibility();
+        }
+        
+        // 显示用户管理模态框
+        function showUserManageModal() {
+            // 更新用户列表
+            updateUserList();
+            
+            // 显示模态框
+            document.getElementById('user-manage-modal').style.display = 'flex';
+        }
+        
+        // 显示数据管理模态框
+        function showDataModal() {
+            // 显示模态框
+            document.getElementById('data-modal').style.display = 'flex';
+        }
+        
+        // 显示云端数据模态框
+        async function showCloudDataModal() {
+            const modal = document.getElementById('cloud-data-modal');
+            const content = document.getElementById('cloud-data-content');
+            
+            // 加载数据
+            content.innerHTML = '<p>正在加载云端数据...</p>';
+            modal.style.display = 'flex';
+            
+            try {
+                // 尝试从云端获取最新数据
+                await syncFromCloud();
+                
+                // 显示数据
+                content.innerHTML = `
+                    <h4>云端数据汇总</h4>
+                    <p><strong>最后更新时间：</strong>${cloudDataCache.lastUpdate ? new Date(cloudDataCache.lastUpdate).toLocaleString() : '未知'}</p>
+                    
+                    <h5>设备统计</h5>
+                    <ul>
+                        <li>同步设备总数：${cloudDataCache.devices.length}</li>
+                        ${cloudDataCache.devices.map(device => 
+                            `<li>设备 ${device.id} - 最后同步：${new Date(device.lastSync).toLocaleString()}</li>`
+                        ).join('')}
+                    </ul>
+                    
+                    <h5>数据统计</h5>
+                    <ul>
+                        <li>设备维护记录：${cloudDataCache.maintenance.length} 条</li>
+                        <li>安全巡查记录：${cloudDataCache.safety.length} 条</li>
+                        <li>耗材领用记录：${cloudDataCache.supplies.length} 条</li>
+                    </ul>
+                    
+                    <h5>数据来源分布</h5>
+                    <div style="max-height: 200px; overflow-y: auto;">
+                        ${getDataSourcesHTML()}
+                    </div>
+                `;
+                
+            } catch (error) {
+                content.innerHTML = `
+                    <p style="color: #dc3545;">加载云端数据失败: ${error.message}</p>
+                    <p>请检查服务器连接设置。</p>
+                `;
+            }
+        }
+        
+        // 获取数据来源分布HTML
+        function getDataSourcesHTML() {
+            const sources = {};
+            
+            // 统计设备维护数据来源
+            appData.maintenance.forEach(item => {
+                const source = item.sourceDevice || '未知';
+                sources[source] = (sources[source] || 0) + 1;
+            });
+            
+            let html = '<ul>';
+            for (const [source, count] of Object.entries(sources)) {
+                html += `<li>${source}: ${count} 条记录</li>`;
+            }
+            html += '</ul>';
+            
+            return html;
+        }
+        
+        // 刷新云端数据
+        async function refreshCloudData() {
+            const content = document.getElementById('cloud-data-content');
+            content.innerHTML = '<p>正在刷新云端数据...</p>';
+            
+            try {
+                await syncFromCloud();
+                showCloudDataModal();
+            } catch (error) {
+                content.innerHTML = `<p style="color: #dc3545;">刷新失败: ${error.message}</p>`;
+            }
+        }
+        
+        // 测试服务器连接
+        async function testServerConnection() {
+            const serverUrl = document.getElementById('server-url').value.trim();
+            
+            if (!serverUrl) {
+                alert('请输入服务器地址');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${serverUrl}/api/data`);
+                if (response.ok) {
+                    alert('服务器连接成功！');
+                    cloudConfig.serverUrl = serverUrl;
+                    localStorage.setItem('lab_cloud_config', JSON.stringify(cloudConfig));
+                } else {
+                    throw new Error(`服务器响应: ${response.status}`);
+                }
+            } catch (error) {
+                alert('服务器连接失败: ' + error.message);
+            }
+        }
+        
+        // 更新用户列表
+        function updateUserList() {
+            const userList = document.getElementById('user-list');
+            userList.innerHTML = '';
+            
+            // 添加管理员账号
+            const adminUsers = Object.values(userDatabase).filter(user => user.role === 'admin');
+            if (adminUsers.length > 0) {
+                const adminHeader = document.createElement('div');
+                adminHeader.style.fontWeight = 'bold';
+                adminHeader.style.marginTop = '10px';
+                adminHeader.style.marginBottom = '5px';
+                adminHeader.textContent = '管理员账号';
+                userList.appendChild(adminHeader);
+                
+                adminUsers.forEach(user => {
+                    addUserItem(user, userList);
+                });
+            }
+            
+            // 添加一般人员账号
+            const regularUsers = Object.values(userDatabase).filter(user => user.role === 'user');
+            if (regularUsers.length > 0) {
+                const userHeader = document.createElement('div');
+                userHeader.style.fontWeight = 'bold';
+                userHeader.style.marginTop = '15px';
+                userHeader.style.marginBottom = '5px';
+                userHeader.textContent = `一般人员账号 (共${regularUsers.length}个)`;
+                userList.appendChild(userHeader);
+                
+                // 显示所有用户
+                regularUsers.forEach(user => {
+                    addUserItem(user, userList);
+                });
+            }
+        }
+        
+        // 添加用户列表项
+        function addUserItem(user, container) {
+            const userItem = document.createElement('div');
+            userItem.className = 'user-item';
+            
+            const userInfo = document.createElement('div');
+            userInfo.className = 'user-info';
+            
+            const statusClass = user.isActive ? 'status-active' : 'status-inactive';
+            const statusText = user.isActive ? '已启用' : '已禁用';
+            
+            userInfo.innerHTML = `
+                <div>
+                    <div><strong>${user.displayName}</strong> (${user.username})</div>
+                    <div style="font-size: 0.85em; color: #666;">
+                        角色：${user.role === 'admin' ? '管理员' : '一般人员'} | 
+                        创建：${user.created} | 
+                        <span class="user-status ${statusClass}">${statusText}</span>
+                    </div>
+                </div>
+            `;
+            
+            const userActions = document.createElement('div');
+            userActions.className = 'user-actions';
+            
+            // 只有一般人员账号可以被管理
+            if (user.role === 'user') {
+                const toggleBtn = document.createElement('button');
+                toggleBtn.className = user.isActive ? 'warning-btn small-btn' : 'success-btn small-btn';
+                toggleBtn.textContent = user.isActive ? '禁用' : '启用';
+                toggleBtn.onclick = function() {
+                    toggleUserStatus(user.username);
+                };
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'danger-btn small-btn';
+                deleteBtn.textContent = '删除';
+                deleteBtn.onclick = function() {
+                    if (confirm(`确定要删除用户 "${user.displayName}" 吗？此操作不可恢复。`)) {
+                        deleteUser(user.username);
+                    }
+                };
+                
+                userActions.appendChild(toggleBtn);
+                userActions.appendChild(deleteBtn);
+            } else {
+                userActions.innerHTML = '<span style="color: #666; font-size: 0.9em;">系统账号</span>';
+            }
+            
+            userItem.appendChild(userInfo);
+            userItem.appendChild(userActions);
+            container.appendChild(userItem);
+        }
+        
+        // 添加新用户
+        function addNewUser() {
+            const username = document.getElementById('new-username').value.trim();
+            const password = document.getElementById('new-password').value.trim();
+            const displayName = document.getElementById('new-displayname').value.trim();
+            
+            if (!username || !password || !displayName) {
+                alert('请填写所有字段！');
+                return;
+            }
+            
+            // 检查用户名是否已存在
+            if (userDatabase[username]) {
+                alert('用户名已存在，请使用其他用户名！');
+                return;
+            }
+            
+            // 用户名格式验证
+            if (!/^[a-zA-Z0-9_]{4,20}$/.test(username)) {
+                alert('用户名必须是4-20位的字母、数字或下划线！');
+                return;
+            }
+            
+            // 密码强度验证
+            if (password.length < 6) {
+                alert('密码长度至少6位！');
+                return;
+            }
+            
+            // 创建新用户
+            const newUser = {
+                username: username,
+                password: password,
+                displayName: displayName,
+                role: 'user', // 只能创建一般人员账号
+                isActive: true,
+                created: new Date().toISOString().split('T')[0]
+            };
+            
+            // 添加到数据库
+            userDatabase[username] = newUser;
+            
+            // 保存用户数据
+            localStorage.setItem('lab_management_users', JSON.stringify(userDatabase));
+            
+            // 更新用户列表
+            updateUserList();
+            
+            // 清空表单
+            document.getElementById('new-username').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('new-displayname').value = '';
+            
+            alert(`用户 "${displayName}" 创建成功！\n用户名：${username}\n密码：${password}`);
+        }
+        
+        // 切换用户状态
+        function toggleUserStatus(username) {
+            const user = userDatabase[username];
+            if (!user) return;
+            
+            user.isActive = !user.isActive;
+            
+            // 保存用户数据
+            localStorage.setItem('lab_management_users', JSON.stringify(userDatabase));
+            
+            // 如果禁用了当前登录的用户，则强制退出
+            if (currentUser && currentUser.username === username && !user.isActive) {
+                alert('您已禁用当前登录的账号，系统将自动退出登录。');
+                logout();
+            }
+            
+            updateUserList();
+        }
+        
+        // 删除用户
+        function deleteUser(username) {
+            // 不能删除当前登录的用户
+            if (currentUser && currentUser.username === username) {
+                alert('不能删除当前登录的用户！');
+                return;
+            }
+            
+            // 从数据库中删除
+            delete userDatabase[username];
+            
+            // 保存用户数据
+            localStorage.setItem('lab_management_users', JSON.stringify(userDatabase));
+            
+            // 更新用户列表
+            updateUserList();
+        }
+        
+        // 导出所有数据为JSON
+        function exportAllDataAsJSON() {
+            const exportData = {
+                appData: appData,
+                userDatabase: userDatabase,
+                exportTime: new Date().toISOString(),
+                exportVersion: appData.appVersion
+            };
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `实训室管理数据_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            alert('数据导出成功！文件已下载。');
+        }
+        
+        // 从JSON导入数据
+        function importDataFromJSON() {
+            const fileInput = document.getElementById('import-file');
+            
+            if (!fileInput.files.length) {
+                alert('请先选择要导入的JSON文件！');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (!confirm('导入数据将覆盖当前所有数据，确定要继续吗？')) {
+                        return;
+                    }
+                    
+                    // 验证导入的数据结构
+                    if (!importedData.appData || !importedData.userDatabase) {
+                        alert('导入的文件格式不正确！');
+                        return;
+                    }
+                    
+                    // 更新数据
+                    appData = importedData.appData;
+                    userDatabase = importedData.userDatabase;
+                    
+                    // 确保必要的属性存在
+                    if (!appData.maintenance) appData.maintenance = [];
+                    if (!appData.safety) appData.safety = [];
+                    if (!appData.supplies) appData.supplies = [];
+                    if (!appData.recordIdCounter) appData.recordIdCounter = 1;
+                    if (!appData.appVersion) appData.appVersion = '2.0.0';
+                    if (!appData.deviceId) initDeviceId();
+                    
+                    // 保存到localStorage
+                    saveAllData();
+                    
+                    // 重新渲染数据
+                    renderAllData();
+                    
+                    // 清空文件输入
+                    fileInput.value = '';
+                    
+                    alert('数据导入成功！');
+                    
+                } catch (error) {
+                    console.error('导入数据失败:', error);
+                    alert('导入数据失败，文件格式可能不正确！');
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        // 导出所有数据为CSV（原有功能）
+        function exportAllData() {
+            if (currentUserRole !== 'admin') {
+                alert('只有管理员可以导出全部数据！');
+                return;
+            }
+            
+            showDataModal();
+        }
+        
+        // 更新删除按钮的可见性
+        function updateDeleteButtonsVisibility() {
+            const deleteButtons = document.querySelectorAll('.delete-btn');
+            deleteButtons.forEach(btn => {
+                if (currentUserRole === 'admin') {
+                    btn.style.display = 'inline-block';
+                    btn.disabled = false;
+                } else {
+                    btn.style.display = 'none';
+                }
+            });
+        }
+        
+        // 添加设备维护记录
+        function addMaintenanceRecord() {
+            if (currentUserRole === 'guest') {
+                alert('请先登录！');
+                document.getElementById('login-modal').style.display = 'flex';
+                return;
+            }
+            
+            const name = document.getElementById('device-name').value.trim();
+            const id = document.getElementById('device-id').value.trim();
+            const date = document.getElementById('record-date').value;
+            const type = document.getElementById('issue-type').value;
+            const problem = document.getElementById('problem-desc').value.trim();
+            const action = document.getElementById('action').value.trim();
+            const result = document.getElementById('result').value;
+            const processor = document.getElementById('processor').value.trim();
+            const confirmer = document.getElementById('confirmer').value.trim();
+            const remark = document.getElementById('remark').value.trim();
+            
+            if (!name || !id || !date || !problem || !action || !processor) {
+                alert('请填写所有必填字段（设备名称、编号、日期、问题描述、处理措施、处理人）');
+                return;
+            }
+            
+            const recordId = appData.recordIdCounter++;
+            
+            const record = {
+                id: recordId,
+                deviceName: name,
+                deviceId: id,
+                date: date,
+                type: type,
+                problem: problem,
+                action: action,
+                result: result,
+                processor: processor,
+                confirmer: confirmer,
+                remark: remark,
+                sourceDevice: appData.deviceId,
+                syncTime: null
+            };
+            
+            // 添加到数据数组
+            appData.maintenance.push(record);
+            
+            // 添加到DOM
+            addMaintenanceRow(record);
+            
+            // 清空表单
+            document.getElementById('clear-maintenance-form').click();
+            
+            // 保存数据
+            saveAllData();
+            
+            alert('记录添加成功！');
+        }
+        
+        // 添加设备维护行
+        function addMaintenanceRow(record) {
+            const tbody = document.getElementById('maintenance-tbody');
+            const rowCount = tbody.rows.length + 1;
+            
+            const newRow = document.createElement('tr');
+            newRow.setAttribute('data-id', record.id);
+            newRow.setAttribute('data-editable', 'false'); // 标记为不可编辑
+            
+            newRow.innerHTML = `
+                <td>${rowCount}</td>
+                <td>${record.deviceName}</td>
+                <td>${record.deviceId}</td>
+                <td>${record.date}</td>
+                <td>${record.type}</td>
+                <td>${record.problem}</td>
+                <td>${record.action}</td>
+                <td>${record.result}</td>
+                <td>${record.processor}</td>
+                <td>${record.confirmer}</td>
+                <td>${record.remark}</td>
+                <td>${record.sourceDevice || '本机'}</td>
+                <td><button class="delete-btn danger-btn" data-id="${record.id}" onclick="handleDeleteClick(this, 'maintenance')">删除</button></td>
+            `;
+            
+            tbody.appendChild(newRow);
+            
+            // 更新删除按钮状态
+            updateDeleteButtonsVisibility();
+        }
+        
+        // 添加安全巡查记录
+        function addSafetyRecord() {
+            if (currentUserRole === 'guest') {
+                alert('请先登录！');
+                document.getElementById('login-modal').style.display = 'flex';
+                return;
+            }
+            
+            const date = document.getElementById('inspection-date').value;
+            const power = document.getElementById('power-status').value;
+            const equipment = document.getElementById('equipment-status').value;
+            const fire = document.getElementById('fire-status').value;
+            const environment = document.getElementById('environment-status').value;
+            const network = document.getElementById('network-status').value;
+            const handling = document.getElementById('problem-handling').value.trim();
+            const inspector = document.getElementById('inspector').value.trim();
+            
+            if (!date || !inspector) {
+                alert('请填写巡查日期和巡查人签名');
+                return;
+            }
+            
+            const recordId = appData.recordIdCounter++;
+            
+            const record = {
+                id: recordId,
+                date: date,
+                power: power,
+                equipment: equipment,
+                fire: fire,
+                environment: environment,
+                network: network,
+                handling: handling,
+                inspector: inspector,
+                sourceDevice: appData.deviceId,
+                syncTime: null
+            };
+            
+            // 添加到数据数组
+            appData.safety.push(record);
+            
+            // 添加到DOM
+            addSafetyRow(record);
+            
+            // 清空表单
+            document.getElementById('clear-safety-form').click();
+            
+            // 保存数据
+            saveAllData();
+            
+            alert('记录添加成功！');
+        }
+        
+        // 添加安全巡查行
+        function addSafetyRow(record) {
+            const tbody = document.getElementById('safety-tbody');
+            
+            const newRow = document.createElement('tr');
+            newRow.setAttribute('data-id', record.id);
+            newRow.setAttribute('data-editable', 'false'); // 标记为不可编辑
+            
+            newRow.innerHTML = `
+                <td>${record.date}</td>
+                <td>${record.power}</td>
+                <td>${record.equipment}</td>
+                <td>${record.fire}</td>
+                <td>${record.environment}</td>
+                <td>${record.network}</td>
+                <td>${record.handling}</td>
+                <td>${record.inspector}</td>
+                <td>${record.sourceDevice || '本机'}</td>
+                <td><button class="delete-btn danger-btn" data-id="${record.id}" onclick="handleDeleteClick(this, 'safety')">删除</button></td>
+            `;
+            
+            tbody.appendChild(newRow);
+            
+            // 更新删除按钮状态
+            updateDeleteButtonsVisibility();
+        }
+        
+        // 添加耗材领用记录
+        function addSupplyRecord() {
+            if (currentUserRole === 'guest') {
+                alert('请先登录！');
+                document.getElementById('login-modal').style.display = 'flex';
+                return;
+            }
+            
+            const date = document.getElementById('supply-date').value;
+            const name = document.getElementById('supply-name').value.trim();
+            const spec = document.getElementById('supply-spec').value.trim();
+            const unit = document.getElementById('supply-unit').value.trim();
+            const start = document.getElementById('supply-start').value;
+            const quantity = document.getElementById('supply-quantity').value;
+            const end = document.getElementById('supply-end').value;
+            const purpose = document.getElementById('supply-purpose').value.trim();
+            const receiver = document.getElementById('supply-receiver').value.trim();
+            const issuer = document.getElementById('supply-issuer').value.trim();
+            const remark = document.getElementById('supply-remark').value.trim();
+            
+            if (!date || !name || !unit || !receiver || !issuer) {
+                alert('请填写所有必填字段（领用日期、耗材名称、单位、领用人、发放人）');
+                return;
+            }
+            
+            const recordId = appData.recordIdCounter++;
+            
+            const record = {
+                id: recordId,
+                date: date,
+                name: name,
+                spec: spec,
+                unit: unit,
+                start: parseInt(start) || 0,
+                quantity: parseInt(quantity) || 0,
+                end: parseInt(end) || 0,
+                purpose: purpose,
+                receiver: receiver,
+                issuer: issuer,
+                remark: remark,
+                sourceDevice: appData.deviceId,
+                syncTime: null
+            };
+            
+            // 添加到数据数组
+            appData.supplies.push(record);
+            
+            // 添加到DOM
+            addSupplyRow(record);
+            
+            // 清空表单
+            document.getElementById('clear-supply-form').click();
+            
+            // 保存数据
+            saveAllData();
+            
+            alert('记录添加成功！');
+        }
+        
+        // 添加耗材领用行
+        function addSupplyRow(record) {
+            const tbody = document.getElementById('supply-tbody');
+            const rowCount = tbody.rows.length + 1;
+            
+            const newRow = document.createElement('tr');
+            newRow.setAttribute('data-id', record.id);
+            newRow.setAttribute('data-editable', 'false'); // 标记为不可编辑
+            
+            newRow.innerHTML = `
+                <td>${rowCount}</td>
+                <td>${record.date}</td>
+                <td>${record.name}</td>
+                <td>${record.spec}</td>
+                <td>${record.unit}</td>
+                <td>${record.start}</td>
+                <td>${record.quantity}</td>
+                <td>${record.end}</td>
+                <td>${record.purpose}</td>
+                <td>${record.receiver}</td>
+                <td>${record.issuer}</td>
+                <td>${record.remark}</td>
+                <td>${record.sourceDevice || '本机'}</td>
+                <td><button class="delete-btn danger-btn" data-id="${record.id}" onclick="handleDeleteClick(this, 'supply')">删除</button></td>
+            `;
+            
+            tbody.appendChild(newRow);
+            
+            // 更新删除按钮状态
+            updateDeleteButtonsVisibility();
+        }
+        
+        // 处理删除按钮点击
+        function handleDeleteClick(button, tableType) {
+            if (currentUserRole !== 'admin') {
+                alert('只有管理员可以删除记录！');
+                return;
+            }
+            
+            const recordId = parseInt(button.getAttribute('data-id'));
+            
+            // 显示确认模态框
+            document.getElementById('confirm-modal').style.display = 'flex';
+            document.getElementById('confirm-modal').dataset.recordId = recordId;
+            document.getElementById('confirm-modal').dataset.tableType = tableType;
+        }
+        
+        // 重新排序表格序号
+        function renumberRows() {
+            // 设备维护表
+            const maintenanceRows = document.querySelectorAll('#maintenance-tbody tr');
+            maintenanceRows.forEach((row, index) => {
+                row.cells[0].textContent = index + 1;
+            });
+            
+            // 耗材领用表
+            const supplyRows = document.querySelectorAll('#supply-tbody tr');
+            supplyRows.forEach((row, index) => {
+                row.cells[0].textContent = index + 1;
+            });
+        }
+        
+        // 更新记录ID计数器
+        function updateRecordIdCounter() {
+            // 从现有记录中找出最大的ID
+            let maxId = 0;
+            
+            // 检查设备维护表
+            appData.maintenance.forEach(item => {
+                if (item.id > maxId) maxId = item.id;
+            });
+            
+            // 检查安全巡查表
+            appData.safety.forEach(item => {
+                if (item.id > maxId) maxId = item.id;
+            });
+            
+            // 检查耗材领用表
+            appData.supplies.forEach(item => {
+                if (item.id > maxId) maxId = item.id;
+            });
+            
+            appData.recordIdCounter = maxId + 1;
+        }
+        
+        // 导出表格为CSV（原有功能）
+        function exportTable() {
+            const activeTable = document.querySelector('.table-container.active table');
+            const tableName = document.querySelector('.tab.active').textContent;
+            
+            let csv = [];
+            const rows = activeTable.querySelectorAll('tr');
+            
+            for (let i = 0; i < rows.length; i++) {
+                let row = [], cols = rows[i].querySelectorAll('td, th');
+                
+                for (let j = 0; j < cols.length; j++) {
+                    // 排除操作列
+                    if (cols[j].querySelector('.delete-btn')) continue;
+                    row.push(cols[j].innerText);
+                }
+                
+                csv.push(row.join(","));
+            }
+            
+            // 下载CSV文件
+            const csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `${tableName}_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert(`表格已导出为CSV文件：${tableName}.csv\n您可以用Excel打开此文件`);
+        }
+    </script>
+    
+    <style>
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    </style>
+</body>
+</html>
